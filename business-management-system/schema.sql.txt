@@ -1,0 +1,175 @@
+-- Business Management System Database Schema
+-- Author: Duncan Peter
+
+CREATE TABLE IF NOT EXISTS suppliers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    supplier_name TEXT NOT NULL,
+    phone TEXT,
+    email TEXT,
+    address TEXT,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+  CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT UNIQUE NOT NULL,
+            password_hash TEXT NOT NULL,
+            role TEXT NOT NULL
+                CHECK(role IN ('owner', 'employee')),
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        );
+
+        CREATE TABLE IF NOT EXISTS products (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            product_name TEXT NOT NULL,
+            sku TEXT UNIQUE,
+            category TEXT,
+            buying_price REAL NOT NULL CHECK(buying_price >= 0),
+            selling_price REAL NOT NULL CHECK(selling_price >= 0),
+            quantity INTEGER NOT NULL DEFAULT 0
+                CHECK(quantity >= 0),
+            low_stock_limit INTEGER NOT NULL DEFAULT 5
+                CHECK(low_stock_limit >= 0),
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        );
+
+        CREATE TABLE IF NOT EXISTS purchases (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            product_id INTEGER NOT NULL,
+            quantity INTEGER NOT NULL CHECK(quantity > 0),
+            unit_cost REAL NOT NULL CHECK(unit_cost >= 0),
+            total_cost REAL NOT NULL CHECK(total_cost >= 0),
+            purchase_date TEXT DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY(product_id) REFERENCES products(id)
+        );
+
+        CREATE TABLE IF NOT EXISTS sales (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            total_amount REAL NOT NULL DEFAULT 0,
+            total_cost REAL NOT NULL DEFAULT 0,
+            gross_profit REAL NOT NULL DEFAULT 0,
+            sale_date TEXT DEFAULT CURRENT_TIMESTAMP
+        );
+
+        CREATE TABLE IF NOT EXISTS sale_items (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            sale_id INTEGER NOT NULL,
+            product_id INTEGER NOT NULL,
+            quantity INTEGER NOT NULL CHECK(quantity > 0),
+            selling_price REAL NOT NULL,
+            unit_cost REAL NOT NULL,
+            subtotal REAL NOT NULL,
+            FOREIGN KEY(sale_id) REFERENCES sales(id),
+            FOREIGN KEY(product_id) REFERENCES products(id)
+        );
+
+        CREATE TABLE IF NOT EXISTS stock_movements (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            product_id INTEGER NOT NULL,
+            movement_type TEXT NOT NULL
+                CHECK(movement_type IN ('purchase', 'sale', 'adjustment')),
+            quantity INTEGER NOT NULL,
+            notes TEXT,
+            movement_date TEXT DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY(product_id) REFERENCES products(id)
+        );
+
+        CREATE TABLE IF NOT EXISTS activity_logs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER,
+            username TEXT NOT NULL,
+            action TEXT NOT NULL,
+            description TEXT,
+            activity_date TEXT DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY(user_id) REFERENCES users(id)
+                ON DELETE SET NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS expenses (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            expense_name TEXT NOT NULL,
+            category TEXT NOT NULL,
+            amount REAL NOT NULL CHECK(amount > 0),
+            description TEXT,
+            expense_date TEXT NOT NULL,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        );
+
+        CREATE TABLE IF NOT EXISTS customers (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            customer_name TEXT NOT NULL,
+            phone TEXT UNIQUE,
+            email TEXT,
+            address TEXT,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        );
+
+        CREATE TABLE IF NOT EXISTS sales_returns (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            sale_id INTEGER NOT NULL,
+            customer_id INTEGER,
+            refund_amount REAL NOT NULL DEFAULT 0,
+            return_reason TEXT NOT NULL,
+            return_date TEXT DEFAULT CURRENT_TIMESTAMP,
+            processed_by TEXT,
+            FOREIGN KEY(sale_id) REFERENCES sales(id),
+            FOREIGN KEY(customer_id) REFERENCES customers(id)
+        );
+
+        CREATE TABLE IF NOT EXISTS sales_return_items (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            return_id INTEGER NOT NULL,
+            sale_item_id INTEGER NOT NULL,
+            product_id INTEGER NOT NULL,
+            quantity INTEGER NOT NULL CHECK(quantity > 0),
+            refund_price REAL NOT NULL,
+            refund_total REAL NOT NULL,
+            FOREIGN KEY(return_id) REFERENCES sales_returns(id),
+            FOREIGN KEY(sale_item_id) REFERENCES sale_items(id),
+            FOREIGN KEY(product_id) REFERENCES products(id)
+        );
+    
+        CREATE TABLE IF NOT EXISTS inventory_batches (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            product_id INTEGER NOT NULL,
+            purchase_id INTEGER,
+            initial_quantity INTEGER NOT NULL
+                CHECK(initial_quantity >= 0),
+            remaining_quantity INTEGER NOT NULL
+                CHECK(remaining_quantity >= 0),
+            expiry_date TEXT,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY(product_id) REFERENCES products(id),
+            FOREIGN KEY(purchase_id) REFERENCES purchases(id)
+        );
+
+        CREATE TABLE IF NOT EXISTS sale_item_batch_allocations (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            sale_item_id INTEGER NOT NULL,
+            batch_id INTEGER NOT NULL,
+            quantity INTEGER NOT NULL CHECK(quantity > 0),
+            FOREIGN KEY(sale_item_id) REFERENCES sale_items(id),
+            FOREIGN KEY(batch_id) REFERENCES inventory_batches(id)
+        );
+        CREATE TABLE IF NOT EXISTS sales_return_batch_allocations (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            return_item_id INTEGER NOT NULL,
+            sale_item_batch_allocation_id INTEGER NOT NULL,
+            batch_id INTEGER NOT NULL,
+            quantity INTEGER NOT NULL CHECK(quantity > 0),
+            FOREIGN KEY(return_item_id)
+                REFERENCES sales_return_items(id),
+            FOREIGN KEY(sale_item_batch_allocation_id)
+                REFERENCES sale_item_batch_allocations(id),
+            FOREIGN KEY(batch_id)
+                REFERENCES inventory_batches(id)
+        );
+        CREATE TABLE IF NOT EXISTS business_settings (
+            id INTEGER PRIMARY KEY CHECK (id = 1),
+            business_name TEXT NOT NULL DEFAULT 'My Business',
+            phone TEXT,
+            email TEXT,
+            address TEXT,
+            logo_filename TEXT,
+            currency TEXT NOT NULL DEFAULT 'KSh',
+            updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+      );
