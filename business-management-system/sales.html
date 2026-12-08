@@ -1,0 +1,268 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Sales Management</h1>
+<p>Record sales containing multiple products and monitor business revenue.</p>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+        <p class="message {{ category }}">{{ message }}</p>
+    {% endfor %}
+{% endwith %}
+
+<div class="card">
+    <h2>Record a New Sale</h2>
+
+    <form method="POST" id="salesForm">
+
+        <label>Select Customer</label>
+        <select name="customer_id">
+            <option value="">Walk-in Customer</option>
+            {% for customer in customers %}
+                <option value="{{ customer.id }}">
+                    {{ customer.customer_name }}
+                    {% if customer.phone %}
+                        - {{ customer.phone }}
+                    {% endif %}
+                </option>
+            {% endfor %}
+        </select>
+
+        <h3>Products</h3>
+
+        <div id="productRows">
+            <div class="product-row">
+
+                <label>Select Product</label>
+                <select name="product_id"
+                        class="product-select" required>
+                    <option value="">Choose a product</option>
+                    {% for product in products %}
+                        <option
+                            value="{{ product.id }}"
+                            data-price="{{ product.selling_price }}"
+                            data-stock="{{ product.quantity }}"
+                            {% if product.quantity == 0 %}disabled{% endif %}
+                        >
+                            {{ product.product_name }}
+                            - Stock: {{ product.quantity }}
+                            - KSh {{ "%.2f"|format(product.selling_price) }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <label>Quantity</label>
+                <input
+                    type="number"
+                    name="quantity"
+                    class="quantity-input"
+                    min="1"
+                    value="1"
+                    required
+                >
+
+                <button type="button"
+                        class="remove-row"
+                        onclick="removeProduct(this)">
+                    Remove
+                </button>
+
+                <p class="item-subtotal">Subtotal: KSh 0.00</p>
+                <hr>
+
+            </div>
+        </div>
+
+        <button type="button" onclick="addProduct()">
+            + Add Another Product
+        </button>
+
+        <h3>Sale Total: <span id="saleTotal">KSh 0.00</span></h3>
+
+        <p id="saleWarning" style="color:red;"></p>
+
+        <button type="submit">
+            Record Sale
+        </button>
+
+    </form>
+</div>
+
+<div class="card">
+    <h2>Sales History</h2>
+
+    <div style="overflow-x:auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Sale ID</th>
+                    <th>Date</th>
+                    <th>Customer</th>
+                    <th>Products</th>
+                    <th>Total Quantity</th>
+                    <th>Revenue</th>
+                    <th>Cost</th>
+                    <th>Gross Profit</th>
+                    <th>Receipt</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for sale in sales %}
+                    <tr>
+                        <td>#{{ sale.id }}</td>
+                        <td>{{ sale.sale_date }}</td>
+                        <td>{{ sale.customer_name }}</td>
+                        <td>{{ sale.products_sold }}</td>
+                        <td>{{ sale.total_quantity }}</td>
+                        <td>KSh {{ "%.2f"|format(sale.total_amount) }}</td>
+                        <td>KSh {{ "%.2f"|format(sale.total_cost) }}</td>
+                        <td>KSh {{ "%.2f"|format(sale.gross_profit) }}</td>
+                        <td>
+                            <a href="{{ url_for('sales_receipt', sale_id=sale.id) }}"
+                               target="_blank">
+                                View Receipt
+                            </a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="9">No sales recorded yet.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+
+function addProduct() {
+
+    const container = document.getElementById("productRows");
+    const firstRow = container.querySelector(".product-row");
+    const newRow = firstRow.cloneNode(true);
+
+    newRow.querySelector(".product-select").selectedIndex = 0;
+    newRow.querySelector(".quantity-input").value = 1;
+
+    newRow.querySelector(".item-subtotal").textContent =
+        "Subtotal: KSh 0.00";
+
+    container.appendChild(newRow);
+
+    updateTotal();
+}
+
+function removeProduct(button) {
+
+    const container = document.getElementById("productRows");
+    const rows = container.querySelectorAll(".product-row");
+
+    if (rows.length <= 1) {
+        alert("At least one product is required.");
+        return;
+    }
+
+    button.closest(".product-row").remove();
+
+    updateTotal();
+}
+
+function updateTotal() {
+
+    let total = 0;
+    let warning = "";
+
+    document.querySelectorAll(".product-row").forEach(row => {
+
+        const select = row.querySelector(".product-select");
+        const quantityInput = row.querySelector(".quantity-input");
+
+        const option = select.options[select.selectedIndex];
+
+        const price = Number(option.dataset.price || 0);
+        const stock = Number(option.dataset.stock || 0);
+        const quantity = Number(quantityInput.value || 0);
+
+        const subtotal = price * quantity;
+
+        row.querySelector(".item-subtotal").textContent =
+            "Subtotal: KSh " + subtotal.toFixed(2);
+
+        if (select.value && quantity > stock) {
+            warning = "Requested quantity exceeds available stock.";
+        }
+
+        if (select.value && quantity > 0) {
+            total += subtotal;
+        }
+
+    });
+
+    document.getElementById("saleTotal").textContent =
+        "KSh " + total.toFixed(2);
+
+    document.getElementById("saleWarning").textContent = warning;
+}
+
+document.addEventListener("change", function(event) {
+
+    if (
+        event.target.classList.contains("product-select") ||
+        event.target.classList.contains("quantity-input")
+    ) {
+        updateTotal();
+    }
+
+});
+
+document.addEventListener("input", function(event) {
+
+    if (event.target.classList.contains("quantity-input")) {
+        updateTotal();
+    }
+
+});
+
+document.getElementById("salesForm").addEventListener(
+    "submit",
+    function(event) {
+
+        const rows = document.querySelectorAll(".product-row");
+        let valid = rows.length > 0;
+
+        rows.forEach(row => {
+
+            const select = row.querySelector(".product-select");
+            const quantity = Number(
+                row.querySelector(".quantity-input").value
+            );
+
+            const option = select.options[select.selectedIndex];
+            const stock = Number(option.dataset.stock || 0);
+
+            if (!select.value || quantity <= 0 || quantity > stock) {
+                valid = false;
+            }
+
+        });
+
+        if (!valid) {
+            event.preventDefault();
+            alert(
+                "Please select valid products and quantities "
+                + "within available stock."
+            );
+        }
+
+    }
+);
+
+updateTotal();
+
+</script>
+
+{% endblock %}

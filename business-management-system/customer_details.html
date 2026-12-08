@@ -1,0 +1,94 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Customer Profile</h1>
+
+<p>Customer information and purchase history.</p>
+
+<div class="card">
+
+    <h2>{{ customer.customer_name }}</h2>
+
+    <p><strong>Phone:</strong> {{ customer.phone or "-" }}</p>
+    <p><strong>Email:</strong> {{ customer.email or "-" }}</p>
+    <p><strong>Address:</strong> {{ customer.address or "-" }}</p>
+    <p><strong>Date Registered:</strong> {{ customer.created_at }}</p>
+
+    <a href="{{ url_for('customers') }}">Back to Customers</a>
+
+</div>
+
+<div class="dashboard-grid">
+
+    <div class="card">
+        <h3>Total Purchases</h3>
+        <h2>{{ statistics.total_purchases }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>Total Amount Spent</h3>
+        <h2>KSh {{ "%.2f"|format(statistics.total_spent) }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>Total Cost of Goods</h3>
+        <h2>KSh {{ "%.2f"|format(statistics.total_cost) }}</h2>
+    </div>
+
+</div>
+
+<div class="table-container">
+
+    <h2>Purchase History</h2>
+
+    <div style="overflow-x:auto;">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Sale ID</th>
+                    <th>Date</th>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Unit Price</th>
+                    <th>Amount</th>
+                    <th>Gross Profit</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for purchase in purchases %}
+
+                <tr>
+                    <td>#{{ purchase.sale_id }}</td>
+                    <td>{{ purchase.sale_date }}</td>
+                    <td>{{ purchase.product_name }}</td>
+                    <td>{{ purchase.quantity }}</td>
+                    <td>KSh {{ "%.2f"|format(purchase.selling_price) }}</td>
+                    <td>KSh {{ "%.2f"|format(purchase.subtotal) }}</td>
+                    <td>KSh {{ "%.2f"|format(purchase.gross_profit) }}</td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="7">
+                        This customer has no purchase history yet.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

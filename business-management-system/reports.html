@@ -1,0 +1,276 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Advanced Business Reports</h1>
+<p>Monitor sales performance, profitability, customers and inventory.</p>
+
+<h2>Daily Performance</h2>
+<div class="dashboard">
+    <div class="card">
+        <h3>Today's Revenue</h3>
+        <h2>KSh {{ "%.2f"|format(daily.revenue) }}</h2>
+        <p>Transactions: {{ daily.transactions }}</p>
+    </div>
+
+    <div class="card">
+        <h3>Cost of Goods Sold</h3>
+        <h2>KSh {{ "%.2f"|format(daily.cost) }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>Gross Profit</h3>
+        <h2>KSh {{ "%.2f"|format(daily.profit) }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>Refunds</h3>
+        <h2>KSh {{ "%.2f"|format(daily.refunds) }}</h2>
+    </div>
+</div>
+
+<h2>Weekly Performance (Last 7 Days)</h2>
+<div class="dashboard">
+    <div class="card">
+        <h3>Weekly Revenue</h3>
+        <h2>KSh {{ "%.2f"|format(weekly.revenue) }}</h2>
+        <p>Transactions: {{ weekly.transactions }}</p>
+    </div>
+
+    <div class="card">
+        <h3>Weekly Cost</h3>
+        <h2>KSh {{ "%.2f"|format(weekly.cost) }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>Weekly Gross Profit</h3>
+        <h2>KSh {{ "%.2f"|format(weekly.profit) }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>Weekly Refunds</h3>
+        <h2>KSh {{ "%.2f"|format(weekly.refunds) }}</h2>
+    </div>
+</div>
+
+<h2>Monthly Performance</h2>
+<div class="dashboard">
+    <div class="card">
+        <h3>Monthly Revenue</h3>
+        <h2>KSh {{ "%.2f"|format(monthly.revenue) }}</h2>
+        <p>Transactions: {{ monthly.transactions }}</p>
+    </div>
+
+    <div class="card">
+        <h3>Monthly Cost</h3>
+        <h2>KSh {{ "%.2f"|format(monthly.cost) }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>Monthly Gross Profit</h3>
+        <h2>KSh {{ "%.2f"|format(monthly.profit) }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>Monthly Refunds</h3>
+        <h2>KSh {{ "%.2f"|format(monthly.refunds) }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>Monthly Expenses</h3>
+        <h2>KSh {{ "%.2f"|format(monthly_expenses) }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>Monthly Net Profit</h3>
+        <h2>KSh {{ "%.2f"|format(monthly_net_profit) }}</h2>
+    </div>
+</div>
+
+<hr>
+
+<h2>Top-Selling Products</h2>
+
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Net Quantity Sold</th>
+                <th>Net Revenue</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for product in top_products %}
+            <tr>
+                <td>{{ product.product_name }}</td>
+                <td>{{ product.net_quantity }}</td>
+                <td>KSh {{ "%.2f"|format(product.net_revenue) }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="3">No sales recorded yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<h2>Top Customers</h2>
+
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>Customer</th>
+                <th>Transactions</th>
+                <th>Total Spent</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for customer in top_customers %}
+            <tr>
+                <td>{{ customer.customer_name }}</td>
+                <td>{{ customer.transactions }}</td>
+                <td>KSh {{ "%.2f"|format(customer.total_spent) }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="3">No customer sales recorded yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<hr>
+
+<h2>Inventory Overview</h2>
+
+<div class="dashboard">
+    <div class="card">
+        <h3>Total Products</h3>
+        <h2>{{ inventory.total_products }}</h2>
+    </div>
+
+    <div class="card">
+       <h3>Expected Gross Profit</h3>
+       <h2>KSh {{ "%.2f"|format(expected_inventory_profit) }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>Total Stock Units</h3>
+        <h2>{{ inventory.total_units }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>Stock Cost Value</h3>
+        <h2>KSh {{ "%.2f"|format(inventory.stock_cost_value) }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>Potential Selling Value</h3>
+        <h2>KSh {{ "%.2f"|format(inventory.stock_selling_value) }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>Low-Stock Products</h3>
+        <h2>{{ inventory.low_stock_count }}</h2>
+    </div>
+</div>
+
+<hr>
+
+<h2>Detailed Inventory Valuation</h2>
+
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Quantity</th>
+                <th>Buying Price</th>
+                <th>Selling Price</th>
+                <th>Investment Value</th>
+                <th>Potential Sales</th>
+                <th>Expected Gross Profit</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for product in inventory_valuation %}
+            <tr>
+                <td>{{ product.product_name }}</td>
+                <td>{{ product.quantity }}</td>
+                <td>KSh {{ "%.2f"|format(product.buying_price) }}</td>
+                <td>KSh {{ "%.2f"|format(product.selling_price) }}</td>
+                <td>KSh {{ "%.2f"|format(product.investment_value) }}</td>
+                <td>KSh {{ "%.2f"|format(product.potential_sales_value) }}</td>
+                <td>KSh {{ "%.2f"|format(product.expected_gross_profit) }}</td>
+            </tr>
+
+            {% else %}
+            <tr>
+                <td colspan="7">No inventory records available.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<h2>Low-Stock Products</h2>
+
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Available Quantity</th>
+                <th>Low-Stock Limit</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for product in low_stock_products %}
+            <tr>
+                <td>{{ product.product_name }}</td>
+                <td>{{ product.quantity }}</td>
+                <td>{{ product.low_stock_limit }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="3">No low-stock products.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<h2>Monthly Expenses by Category</h2>
+
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>Expense Category</th>
+                <th>Number of Expenses</th>
+                <th>Total Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for expense in expenses_by_category %}
+            <tr>
+                <td>{{ expense.category }}</td>
+                <td>{{ expense.expense_count }}</td>
+                <td>KSh {{ "%.2f"|format(expense.total_amount) }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="3">No expenses recorded this month.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

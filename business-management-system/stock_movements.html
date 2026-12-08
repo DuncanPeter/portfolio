@@ -1,0 +1,41 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="form-container">
+    <h2>Stock Movement History</h2>
+    <p>Track all stock received, sold and adjusted.</p>
+</div>
+
+<h3>Stock Transactions</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Product</th>
+            <th>Movement Type</th>
+            <th>Quantity</th>
+            <th>Notes</th>
+            <th>Date and Time</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for movement in movements %}
+        <tr>
+            <td>{{ movement.product_name }}</td>
+            <td>{{ movement.movement_type }}</td>
+            <td>{{ movement.quantity }}</td>
+            <td>{{ movement.notes or 'N/A' }}</td>
+            <td>{{ movement.movement_date }}</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="5">No stock movements recorded yet.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

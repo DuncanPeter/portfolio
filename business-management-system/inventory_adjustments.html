@@ -1,0 +1,62 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="form-container">
+
+    <h2>Inventory Adjustments</h2>
+
+    <p>Increase or decrease stock and record the reason.</p>
+
+    <form method="POST">
+
+        <label>Select Product</label>
+
+        <select name="product_id" required>
+            <option value="">Choose Product</option>
+
+            {% for product in products %}
+            <option value="{{ product.id }}">
+                {{ product.product_name }}
+                (Current Stock: {{ product.quantity }})
+            </option>
+            {% endfor %}
+
+        </select>
+
+        <label>Adjustment Type</label>
+
+        <select name="adjustment_type" required>
+            <option value="">Choose Adjustment</option>
+            <option value="increase">Increase Stock</option>
+            <option value="decrease">Decrease Stock</option>
+        </select>
+
+        <label>Quantity</label>
+
+        <input
+            type="number"
+            name="quantity"
+            min="1"
+            required
+        >
+
+        <label>Reason for Adjustment</label>
+
+        <textarea
+            name="reason"
+            rows="4"
+            placeholder="Explain why stock is being adjusted..."
+            required
+        ></textarea>
+
+        <button type="submit">
+            Save Adjustment
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}

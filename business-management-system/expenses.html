@@ -1,0 +1,103 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="form-container">
+
+    <h2>Expense Management</h2>
+
+    <p>Record and monitor your business expenses.</p>
+
+    <h3>Record New Expense</h3>
+
+    <form method="POST">
+
+        <label>Expense Name</label>
+        <input
+            type="text"
+            name="expense_name"
+            placeholder="e.g. Electricity Bill"
+            required
+        >
+
+        <label>Expense Category</label>
+        <select name="category" required>
+            <option value="">Select Category</option>
+            <option value="Rent">Rent</option>
+            <option value="Electricity">Electricity</option>
+            <option value="Water">Water</option>
+            <option value="Transport">Transport</option>
+            <option value="Salaries">Salaries</option>
+            <option value="Internet">Internet</option>
+            <option value="Repairs and Maintenance">Repairs and Maintenance</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <label>Amount (KSh)</label>
+        <input
+            type="number"
+            name="amount"
+            min="0.01"
+            step="0.01"
+            placeholder="Enter amount"
+            required
+        >
+
+        <label>Expense Date</label>
+        <input
+            type="date"
+            name="expense_date"
+            required
+        >
+
+        <label>Description (Optional)</label>
+        <textarea
+            name="description"
+            rows="3"
+            placeholder="Additional details..."
+        ></textarea>
+
+        <button type="submit">Save Expense</button>
+
+    </form>
+
+</div>
+
+<div class="table-container">
+
+    <h3>Expense Records</h3>
+
+    <h2>Total Expenses: KSh {{ "%.2f"|format(total_expenses) }}</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Expense</th>
+                <th>Category</th>
+                <th>Amount (KSh)</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for expense in expenses %}
+            <tr>
+                <td>{{ expense.expense_date }}</td>
+                <td>{{ expense.expense_name }}</td>
+                <td>{{ expense.category }}</td>
+                <td>{{ "%.2f"|format(expense.amount) }}</td>
+                <td>{{ expense.description or "-" }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5">No expenses recorded yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+{% endblock %}

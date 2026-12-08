@@ -1,0 +1,397 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Business Dashboard</h1>
+<p>Overview of your business performance.</p>
+
+<div class="dashboard">
+
+    <div class="card">
+        <h3>Total Products</h3>
+        <h2>{{ total_products }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>Units in Stock</h3>
+        <h2>{{ total_stock }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>Stock Investment</h3>
+        <h2>KSh {{ "%.2f"|format(stock_investment) }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>Today's Revenue</h3>
+        <h2>KSh {{ "%.2f"|format(daily.revenue) }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>Today's Gross Profit</h3>
+        <h2>KSh {{ "%.2f"|format(daily.profit) }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>Monthly Revenue</h3>
+        <h2>KSh {{ "%.2f"|format(monthly.revenue) }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>Monthly Gross Profit</h3>
+        <h2>KSh {{ "%.2f"|format(monthly.profit) }}</h2>
+    </div>
+
+</div>
+
+<div class="card">
+
+    <h2>Sales Performance - Last 7 Days</h2>
+
+    <div style="height: 350px; position: relative;">
+        <canvas id="salesTrendChart"></canvas>
+    </div>
+
+</div>
+
+<div class="card">
+
+    <h2>Top 5 Best-Selling Products</h2>
+
+    <div style="height: 350px; position: relative;">
+        <canvas id="topProductsChart"></canvas>
+    </div>
+
+</div>
+
+
+<!-- Monthly Business Performance -->
+
+<div class="card">
+
+    <h2>Monthly Business Performance</h2>
+
+    <div style="height: 350px; position: relative;">
+        <canvas id="monthlyPerformanceChart"></canvas>
+    </div>
+
+</div>
+
+<!-- Sales Analytics Summary -->
+
+<div class="card">
+
+    <h2>Sales Analytics Summary</h2>
+
+    <div class="dashboard">
+
+        <div class="card">
+            <h3>Total Revenue (6 Months)</h3>
+            <h2>KSh {{ "%.2f"|format(total_period_revenue) }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Total Gross Profit (6 Months)</h3>
+            <h2>KSh {{ "%.2f"|format(total_period_profit) }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Best Performing Month</h3>
+            <h2>{{ best_month.sale_month if best_month else "No data" }}</h2>
+            {% if best_month %}
+            <p>Revenue: KSh {{ "%.2f"|format(best_month.revenue) }}</p>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <h3>Best-Selling Product</h3>
+            <h2>{{ best_product.product_name if best_product else "No data" }}</h2>
+            {% if best_product %}
+            <p>Net units sold: {{ best_product.net_quantity }}</p>
+            {% endif %}
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Low Stock Alerts -->
+
+<div class="card">
+
+    <h2>Low Stock Alerts</h2>
+
+    {% if low_stock %}
+
+    <table>
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Available Quantity</th>
+                <th>Alert Limit</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for product in low_stock %}
+            <tr>
+                <td>{{ product.product_name }}</td>
+                <td>{{ product.quantity }}</td>
+                <td>{{ product.low_stock_limit }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% else %}
+    <p>All products have sufficient stock.</p>
+    {% endif %}
+
+</div>
+
+<!-- Out of Stock Alerts -->
+
+<div class="card">
+
+    <h2>Out-of-Stock Alerts</h2>
+
+    {% if out_of_stock %}
+
+    <table>
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Available Quantity</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for product in out_of_stock %}
+            <tr>
+                <td>{{ product.product_name }}</td>
+                <td>{{ product.quantity }}</td>
+                <td>OUT OF STOCK</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% else %}
+    <p>No products are currently out of stock.</p>
+    {% endif %}
+
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+const salesLabels = [
+    {% for day in sales_trend %}
+        "{{ day.sale_day }}"{% if not loop.last %},{% endif %}
+    {% endfor %}
+];
+
+const salesRevenue = [
+    {% for day in sales_trend %}
+        {{ day.revenue }}{% if not loop.last %},{% endif %}
+    {% endfor %}
+];
+
+const salesProfit = [
+    {% for day in sales_trend %}
+        {{ day.profit }}{% if not loop.last %},{% endif %}
+    {% endfor %}
+];
+
+const productLabels = [
+    {% for product in top_products %}
+        {{ product.product_name | tojson }}{% if not loop.last %},{% endif %}
+    {% endfor %}
+];
+
+const productQuantities = [
+    {% for product in top_products %}
+        {{ product.net_quantity }}{% if not loop.last %},{% endif %}
+    {% endfor %}
+];
+
+const monthlyLabels = [
+    {% for month in monthly_trend %}
+        "{{ month.sale_month }}"{% if not loop.last %},{% endif %}
+    {% endfor %}
+];
+
+const monthlyRevenue = [
+    {% for month in monthly_trend %}
+        {{ month.revenue }}{% if not loop.last %},{% endif %}
+    {% endfor %}
+];
+
+const monthlyCost = [
+    {% for month in monthly_trend %}
+        {{ month.cost }}{% if not loop.last %},{% endif %}
+    {% endfor %}
+];
+
+const monthlyProfit = [
+    {% for month in monthly_trend %}
+        {{ month.profit }}{% if not loop.last %},{% endif %}
+    {% endfor %}
+];
+
+new Chart(document.getElementById('salesTrendChart'), {
+
+    type: 'line',
+
+    data: {
+        labels: salesLabels,
+
+        datasets: [
+            {
+                label: 'Revenue (KSh)',
+                data: salesRevenue,
+                borderColor: '#2563eb',
+                backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                tension: 0.3,
+                fill: true
+            },
+            {
+                label: 'Gross Profit (KSh)',
+                data: salesProfit,
+                borderColor: '#16a34a',
+                backgroundColor: 'rgba(22, 163, 74, 0.1)',
+                tension: 0.3,
+                fill: true
+            }
+        ]
+    },
+
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+
+        plugins: {
+            legend: {
+                position: 'top'
+            }
+        },
+
+        scales: {
+            y: {
+                beginAtZero: true,
+                title: {
+                    display: true,
+                    text: 'Amount (KSh)'
+                }
+            },
+
+            x: {
+                title: {
+                    display: true,
+                    text: 'Date'
+                }
+            }
+        }
+    }
+
+});
+
+new Chart(document.getElementById('topProductsChart'), {
+
+    type: 'bar',
+
+    data: {
+        labels: productLabels,
+
+        datasets: [{
+            label: 'Units Sold',
+            data: productQuantities,
+            backgroundColor: '#2563eb',
+            borderRadius: 6
+        }]
+    },
+
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+
+        scales: {
+            y: {
+                beginAtZero: true,
+                title: {
+                    display: true,
+                    text: 'Net Units Sold'
+                },
+                ticks: {
+                    precision: 0
+                }
+            }
+        }
+    }
+
+});
+
+new Chart(document.getElementById('monthlyPerformanceChart'), {
+
+    type: 'bar',
+
+    data: {
+        labels: monthlyLabels,
+
+        datasets: [
+            {
+                label: 'Revenue (KSh)',
+                data: monthlyRevenue,
+                backgroundColor: '#2563eb'
+            },
+            {
+                label: 'Cost of Goods Sold (KSh)',
+                data: monthlyCost,
+                backgroundColor: '#f59e0b'
+            },
+            {
+                label: 'Gross Profit (KSh)',
+                data: monthlyProfit,
+                backgroundColor: '#16a34a'
+            }
+        ]
+    },
+
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+
+        plugins: {
+            legend: {
+                position: 'top'
+            }
+        },
+
+        scales: {
+            y: {
+                beginAtZero: true,
+                title: {
+                    display: true,
+                    text: 'Amount (KSh)'
+                }
+            }
+        }
+    }
+
+});
+
+</script>
+
+{% endblock %}
+
+

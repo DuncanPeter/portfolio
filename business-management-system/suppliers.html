@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Supplier Management</h1>
+
+<p>Register and manage your business suppliers.</p>
+
+<div class="card">
+
+    <h2>Register New Supplier</h2>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST">
+
+        <label>Supplier Name</label>
+        <input type="text" name="supplier_name" required>
+
+        <label>Phone Number</label>
+        <input type="text" name="phone">
+
+        <label>Email Address</label>
+        <input type="email" name="email">
+
+        <label>Physical Address</label>
+        <input type="text" name="address">
+
+        <button type="submit">Register Supplier</button>
+
+    </form>
+
+</div>
+
+<div class="card">
+
+    <h2>Registered Suppliers</h2>
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>Supplier</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>Address</th>
+                <th>Total Orders</th>
+                <th>Total Spent</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for supplier in suppliers %}
+
+            <tr>
+                <td>{{ supplier.supplier_name }}</td>
+                <td>{{ supplier.phone or "N/A" }}</td>
+                <td>{{ supplier.email or "N/A" }}</td>
+                <td>{{ supplier.address or "N/A" }}</td>
+                <td>{{ supplier.total_orders }}</td>
+                <td>KSh {{ "%.2f"|format(supplier.total_spent) }}</td>
+            </tr>
+
+            {% else %}
+
+            <tr>
+                <td colspan="6">No suppliers registered yet.</td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

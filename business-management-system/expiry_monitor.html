@@ -1,0 +1,104 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="form-container">
+    <h2>Inventory Expiry Monitoring</h2>
+    <p>Monitor product batches and identify stock approaching expiry.</p>
+</div>
+
+<div class="dashboard-cards">
+
+    <div class="card">
+        <h3>Expired Batches</h3>
+        <h2>{{ expired_count }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>Expiring Within 7 Days</h3>
+        <h2>{{ expiring_7_days }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>Expiring Within 30 Days</h3>
+        <h2>{{ expiring_30_days }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>Expiring After 30 Days</h3>
+        <h2>{{ safe_batches }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>Unknown Expiry</h3>
+        <h2>{{ unknown_expiry }}</h2>
+    </div>
+
+</div>
+
+<h3>Batch Expiry Details</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Product</th>
+            <th>Batch ID</th>
+            <th>Initial Quantity</th>
+            <th>Remaining Quantity</th>
+            <th>Expiry Date</th>
+            <th>Days Remaining</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for batch in batches %}
+        <tr>
+            <td>{{ batch.product_name }}</td>
+            <td>{{ batch.id }}</td>
+            <td>{{ batch.initial_quantity }}</td>
+            <td>{{ batch.remaining_quantity }}</td>
+
+            <td>
+                {{ batch.expiry_date or 'Unknown' }}
+            </td>
+
+            <td>
+                {% if batch.days_until_expiry is not none %}
+                    {% if batch.days_until_expiry < 0 %}
+                        Expired
+                    {% else %}
+                        {{ batch.days_until_expiry }} days
+                    {% endif %}
+                {% else %}
+                    N/A
+                {% endif %}
+            </td>
+
+            <td>
+                {% if batch.days_until_expiry is none %}
+                    Unknown Expiry
+                {% elif batch.days_until_expiry < 0 %}
+                    Expired
+                {% elif batch.days_until_expiry <= 7 %}
+                    Urgent
+                {% elif batch.days_until_expiry <= 30 %}
+                    Expiring Soon
+                {% else %}
+                    Safe
+                {% endif %}
+            </td>
+        </tr>
+
+        {% else %}
+        <tr>
+            <td colspan="7">
+                No inventory batches currently have stock.
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

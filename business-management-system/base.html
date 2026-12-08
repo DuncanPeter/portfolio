@@ -1,0 +1,114 @@
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Management System</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="sidebar">
+
+        <h2>Business Manager</h2>
+
+        {% if session.get('user_id') %}
+
+            <div class="user-info">
+                <p>Welcome, <strong>{{ session.get('username') }}</strong></p>
+                <small>{{ session.get('role')|capitalize }}</small>
+            </div>
+
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('products') }}">Products</a>
+           <a href="{{ url_for('purchases') }}">Stock Purchases</a>
+            <a href="{{ url_for('suppliers') }}">Suppliers</a>
+            <a href="{{ url_for('sales') }}">Sales</a>
+            <a href="{{ url_for('stock_movements') }}">Stock Movement History</a>
+            
+            <a href="{{ url_for('expiry_monitor') }}">
+    Expiry Monitoring
+</a>
+            <a href="{{ url_for('inventory_ageing') }}">
+    Inventory Ageing
+</a>
+            {% if session.get('role') == 'owner' %}
+                <a href="{{ url_for('reports') }}">Reports</a>
+                <a href="{{ url_for('inventory_adjustments') }}">
+    Inventory Adjustments
+</a>
+                <a href="{{ url_for('users') }}">User Management</a>
+                <a href="{{ url_for('login_security') }}">Login Security</a>
+                <a href="{{ url_for('profit_loss') }}">
+    Profit & Loss Report
+</a>
+                <a href="{{ url_for('expenses') }}">
+    Expense Management
+</a>
+                <a href="{{ url_for('sales_returns') }}">
+    Sales Returns & Refunds
+</a>
+                <a href="{{ url_for('customers') }}">
+    Customer Management
+</a>
+                <a href="{{ url_for('activity_logs') }}">Activity Log</a>
+            {% endif %}
+
+                <a href="{{ url_for('database_backup') }}">Database Backup</a>
+                <a href="{{ url_for('business_settings') }}">Business Settings</a>
+                <a href="{{ url_for('change_password') }}">Change Password</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+
+        {% endif %}
+
+    </div>
+
+    <main class="content">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert {{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}
+        {% endblock %}
+
+    </main>
+<script>
+    const csrfToken = "{{ csrf_token() }}";
+
+    function addCSRFToken(form) {
+        if (
+            form.method.toLowerCase() === "post" &&
+            !form.querySelector('input[name="csrf_token"]')
+        ) {
+            const tokenInput = document.createElement("input");
+
+            tokenInput.type = "hidden";
+            tokenInput.name = "csrf_token";
+            tokenInput.value = csrfToken;
+
+            form.appendChild(tokenInput);
+        }
+    }
+
+    document.querySelectorAll("form").forEach(addCSRFToken);
+
+    document.addEventListener("submit", function(event) {
+        addCSRFToken(event.target);
+    }, true);
+</script>
+</body>
+</html>
+

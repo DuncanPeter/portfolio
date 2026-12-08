@@ -1,0 +1,205 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Sales Returns & Refunds</h1>
+<p>Manage returned products and customer refunds.</p>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+        <p class="message {{ category }}">{{ message }}</p>
+    {% endfor %}
+{% endwith %}
+
+<div class="card">
+
+    <h2>Process a Product Return</h2>
+
+    <form method="POST">
+
+        <label>Select Original Sale</label>
+
+        <select name="sale_id" required>
+            <option value="">Choose a sale</option>
+
+            {% for sale in sales %}
+            <option value="{{ sale.id }}">
+                Sale #{{ sale.id }} -
+                {{ sale.sale_date }} -
+                KSh {{ "%.2f"|format(sale.total_amount) }}
+                ({{ sale.customer_name or "Walk-in Customer" }})
+            </option>
+            {% endfor %}
+
+        </select>
+
+        <label>Select Product from Sale</label>
+
+        <select name="sale_item_id" required>
+            <option value="">Choose a product</option>
+
+            {% for item in sale_items %}
+            <option
+                value="{{ item.id }}"
+                data-sale="{{ item.sale_id }}"
+                data-quantity="{{ item.remaining_quantity }}"
+                data-price="{{ item.selling_price }}"
+            >
+                Sale #{{ item.sale_id }} -
+                {{ item.product_name }} -
+                Remaining: {{ item.remaining_quantity }}
+                KSh {{ "%.2f"|format(item.selling_price) }}
+            </option>
+            {% endfor %}
+
+        </select>
+
+        <label>Return Quantity</label>
+
+        <input
+            type="number"
+            name="quantity"
+            id="returnQuantity"
+            min="1"
+            required
+        >
+
+        <label>Reason for Return</label>
+
+        <textarea
+            name="return_reason"
+            rows="3"
+            placeholder="Explain why the product is being returned..."
+            required
+        ></textarea>
+
+        <div class="card">
+            <h3>Estimated Refund</h3>
+            <h2 id="refundTotal">KSh 0.00</h2>
+            <p id="returnWarning"></p>
+        </div>
+
+        <button type="submit">Process Return</button>
+
+    </form>
+
+</div>
+
+
+<div class="card">
+
+    <h2>Return History</h2>
+
+    <div style="overflow-x:auto;">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Return ID</th>
+                    <th>Original Sale</th>
+                    <th>Date</th>
+                    <th>Reason</th>
+                    <th>Refund Amount</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for item in returns %}
+
+                <tr>
+                    <td>#{{ item.id }}</td>
+                    <td>#{{ item.sale_id }}</td>
+                    <td>{{ item.return_date }}</td>
+                    <td>{{ item.return_reason }}</td>
+                    <td>
+                        KSh {{ "%.2f"|format(item.refund_amount) }}
+                    </td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="5">No returns recorded yet.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<script>
+
+const saleSelect = document.querySelector('[name="sale_id"]');
+const itemSelect = document.querySelector('[name="sale_item_id"]');
+const quantityInput = document.getElementById("returnQuantity");
+
+function filterSaleItems() {
+
+    const selectedSale = saleSelect.value;
+
+    itemSelect.value = "";
+
+    Array.from(itemSelect.options).forEach(option => {
+
+        if (!option.value) {
+            option.hidden = false;
+            return;
+        }
+
+        option.hidden = option.dataset.sale !== selectedSale;
+
+    });
+
+    quantityInput.value = 1;
+
+    updateRefund();
+
+}
+
+function updateRefund() {
+
+    const option = itemSelect.options[itemSelect.selectedIndex];
+
+    const quantity = Number(quantityInput.value || 0);
+
+    const price = Number(option.dataset.price || 0);
+    const available = Number(option.dataset.quantity || 0);
+
+    let warning = "";
+    let refund = 0;
+
+    if (itemSelect.value && quantity > 0) {
+
+        if (quantity > available) {
+            warning = "Quantity exceeds the original sale quantity.";
+        } else {
+            refund = quantity * price;
+        }
+
+    }
+
+    document.getElementById("refundTotal").textContent =
+        "KSh " + refund.toFixed(2);
+
+    document.getElementById("returnWarning").textContent = warning;
+
+}
+
+saleSelect.addEventListener("change", filterSaleItems);
+
+itemSelect.addEventListener("change", updateRefund);
+
+quantityInput.addEventListener("input", updateRefund);
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,91 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="form-container">
+
+    <h2>Profit & Loss Report</h2>
+
+    <p>Monitor your business financial performance.</p>
+
+    <h3>Select Reporting Period</h3>
+
+    <form method="GET">
+
+        <label>Start Date</label>
+        <input
+            type="date"
+            name="start_date"
+            value="{{ start_date }}"
+            required
+        >
+
+        <label>End Date</label>
+        <input
+            type="date"
+            name="end_date"
+            value="{{ end_date }}"
+            required
+        >
+
+        <button type="submit">Generate Report</button>
+
+    </form>
+
+</div>
+
+<div class="table-container">
+
+    <h3>Financial Summary</h3>
+
+    <p>
+        Reporting Period:
+        <strong>{{ start_date }} to {{ end_date }}</strong>
+    </p>
+
+    <table>
+
+        <tbody>
+
+            <tr>
+                <th>Total Sales Revenue</th>
+                <td>KSh {{ "%.2f"|format(revenue) }}</td>
+            </tr>
+
+            <tr>
+                <th>Cost of Goods Sold</th>
+                <td>KSh {{ "%.2f"|format(cost_of_goods_sold) }}</td>
+            </tr>
+
+            <tr>
+                <th>Gross Profit</th>
+                <td>KSh {{ "%.2f"|format(gross_profit) }}</td>
+            </tr>
+
+            <tr>
+                <th>Operating Expenses</th>
+                <td>KSh {{ "%.2f"|format(total_expenses) }}</td>
+            </tr>
+
+            <tr>
+                <th>Net Profit</th>
+                <td>
+                    <strong>
+                        KSh {{ "%.2f"|format(net_profit) }}
+                    </strong>
+                </td>
+            </tr>
+
+            <tr>
+                <th>Number of Sales</th>
+                <td>{{ number_of_sales }}</td>
+            </tr>
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

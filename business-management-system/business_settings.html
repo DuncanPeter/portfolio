@@ -1,0 +1,69 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Business Profile Settings</h1>
+
+<p>Manage your business information and system preferences.</p>
+
+<div class="card">
+
+    <h2>Business Information</h2>
+
+    <form method="POST">
+
+        <label>Business Name</label>
+        <input
+            type="text"
+            name="business_name"
+            value="{{ settings.business_name }}"
+            required
+        >
+
+        <label>Phone Number</label>
+        <input
+            type="text"
+            name="phone"
+            value="{{ settings.phone or '' }}"
+        >
+
+        <label>Email Address</label>
+        <input
+            type="email"
+            name="email"
+            value="{{ settings.email or '' }}"
+        >
+
+        <label>Physical Address</label>
+        <textarea name="address">{{ settings.address or '' }}</textarea>
+
+        <label>Currency</label>
+        <select name="currency" required>
+            <option value="KSh"
+                {% if settings.currency == 'KSh' %}selected{% endif %}>
+                KSh - Kenyan Shilling
+            </option>
+
+            <option value="USD"
+                {% if settings.currency == 'USD' %}selected{% endif %}>
+                USD - US Dollar
+            </option>
+
+            <option value="EUR"
+                {% if settings.currency == 'EUR' %}selected{% endif %}>
+                EUR - Euro
+            </option>
+        </select>
+
+        <br><br>
+
+        <button type="submit">
+            Save Business Settings
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}

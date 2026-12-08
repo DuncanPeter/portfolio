@@ -1,0 +1,42 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="form-container">
+
+    <h2>Activity Log</h2>
+
+    <p>Monitor activities performed by users in your business system.</p>
+
+</div>
+
+<h3>System Activities</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Username</th>
+            <th>Action</th>
+            <th>Description</th>
+            <th>Date and Time</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for activity in activities %}
+        <tr>
+            <td>{{ activity.username }}</td>
+            <td>{{ activity.action }}</td>
+            <td>{{ activity.description }}</td>
+            <td>{{ activity.activity_date }}</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="4">No activities recorded yet.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

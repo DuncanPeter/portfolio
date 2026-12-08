@@ -1,0 +1,87 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="form-container">
+    <h2>Inventory Ageing Analysis</h2>
+    <p>Monitor how long stock has remained in inventory.</p>
+</div>
+
+<div class="dashboard-cards">
+
+    <div class="card">
+        <h3>0–30 Days</h3>
+        <h2>{{ new_stock }}</h2>
+        <p>New Stock</p>
+    </div>
+
+    <div class="card">
+        <h3>31–60 Days</h3>
+        <h2>{{ moderate_stock }}</h2>
+        <p>Moderately Aged</p>
+    </div>
+
+    <div class="card">
+        <h3>61–90 Days</h3>
+        <h2>{{ old_stock }}</h2>
+        <p>Old Stock</p>
+    </div>
+
+    <div class="card">
+        <h3>Over 90 Days</h3>
+        <h2>{{ very_old_stock }}</h2>
+        <p>Very Old Stock</p>
+    </div>
+
+</div>
+
+<h3>Inventory Batch Details</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Product</th>
+            <th>Batch ID</th>
+            <th>Initial Quantity</th>
+            <th>Remaining Quantity</th>
+            <th>Date Added</th>
+            <th>Age in Days</th>
+            <th>Age Category</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for batch in batches %}
+        <tr>
+            <td>{{ batch.product_name }}</td>
+            <td>{{ batch.id }}</td>
+            <td>{{ batch.initial_quantity }}</td>
+            <td>{{ batch.remaining_quantity }}</td>
+            <td>{{ batch.created_at }}</td>
+            <td>{{ batch.age_days }}</td>
+
+            <td>
+                {% if batch.age_days <= 30 %}
+                    New Stock
+                {% elif batch.age_days <= 60 %}
+                    Moderate
+                {% elif batch.age_days <= 90 %}
+                    Old Stock
+                {% else %}
+                    Very Old Stock
+                {% endif %}
+            </td>
+        </tr>
+
+        {% else %}
+        <tr>
+            <td colspan="7">
+                No inventory batches currently have stock.
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

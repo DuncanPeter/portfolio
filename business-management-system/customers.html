@@ -1,0 +1,126 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="form-container">
+
+    <h2>Customer Management</h2>
+
+    <p>Register and manage your business customers.</p>
+
+    <h3>Register New Customer</h3>
+
+    <form method="POST">
+
+        <label>Customer Name</label>
+        <input type="text" name="customer_name"
+               placeholder="Enter customer name" required>
+
+        <label>Phone Number</label>
+        <input type="text" name="phone"
+               placeholder="Enter phone number">
+
+        <label>Email Address</label>
+        <input type="email" name="email"
+               placeholder="Enter email address">
+
+        <label>Physical Address</label>
+        <textarea name="address" rows="3"
+                  placeholder="Enter customer address"></textarea>
+
+        <button type="submit">Register Customer</button>
+
+    </form>
+
+</div>
+
+
+<div class="table-container">
+
+    <h3>Customer Overview</h3>
+
+    <div class="dashboard-grid">
+
+        <div class="card">
+            <h4>Total Customers</h4>
+            <h2>{{ total_customers }}</h2>
+        </div>
+
+        <div class="card">
+            <h4>Customer Transactions</h4>
+            <h2>{{ customer_statistics.total_transactions }}</h2>
+        </div>
+
+        <div class="card">
+            <h4>Customer Sales Revenue</h4>
+            <h2>KSh {{ "%.2f"|format(customer_statistics.total_revenue) }}</h2>
+        </div>
+
+    </div>
+
+    <h3>Registered Customers</h3>
+
+    <form method="GET">
+
+        <input type="text" name="search"
+               value="{{ search }}"
+               placeholder="Search by name or phone number">
+
+        <button type="submit">Search</button>
+
+        <a href="{{ url_for('customers') }}">Clear Search</a>
+
+    </form>
+
+    <div style="overflow-x:auto;">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Customer Name</th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                    <th>Total Purchases</th>
+                    <th>Total Spent</th>
+                    <th>Date Registered</th>
+<th>Profile</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for customer in customers %}
+
+                <tr>
+                    <td>{{ customer.customer_name }}</td>
+                    <td>{{ customer.phone or "-" }}</td>
+                    <td>{{ customer.email or "-" }}</td>
+                    <td>{{ customer.total_purchases }}</td>
+                    <td>KSh {{ "%.2f"|format(customer.total_spent) }}</td>
+                    <td>{{ customer.created_at }}</td>
+<td>
+    <a href="{{ url_for('customer_details', customer_id=customer.id) }}">
+        View Details
+    </a>
+</td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="6">No customers found.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}
